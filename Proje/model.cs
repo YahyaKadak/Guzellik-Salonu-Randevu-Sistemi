@@ -5,7 +5,7 @@ namespace Proje
 {
     public class DbBaglanti
     {
-        private static string baglantiCumlesi = "Server=localhost;Database=GuzellikSalonuDB;Uid=root;Pwd=1234;"; // MySQL bağlantı cümlesi
+        private static string baglantiCumlesi = "Server=localhost;Database=GuzellikSalonuDB;Uid=root;Pwd=;"; // MySQL bağlantı cümlesi
 
         public static MySqlConnection BaglantiGetir()
         {
