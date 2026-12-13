@@ -477,5 +477,10 @@ namespace Proje
                 }
             }
         }
+
+        private void pnlMusteriler_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
     }
 }
