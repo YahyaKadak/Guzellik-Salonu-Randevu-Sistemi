@@ -257,6 +257,22 @@ namespace Proje
                 MessageBox.Show("Randevular yüklenemedi: " + ex.Message);
             }
         }
+        private readonly MusteriValidator musteriFormValidator = new MusteriValidator();
+        private readonly HizmetValidator hizmetFormValidator = new HizmetValidator();
+
+        private bool MusteriKaydet(Musteri m, bool guncelle, out string mesaj)
+        {
+            mesaj = musteriFormValidator.KontrolEt(m);
+            if (!string.IsNullOrWhiteSpace(mesaj)) return false;
+            return guncelle ? musteriService.Guncelle(m, out mesaj) : musteriService.Ekle(m, out mesaj);
+        }
+
+        private bool HizmetKaydet(Hizmet h, bool guncelle, out string mesaj)
+        {
+            mesaj = hizmetFormValidator.KontrolEt(h);
+            if (!string.IsNullOrWhiteSpace(mesaj)) return false;
+            return guncelle ? hizmetService.Guncelle(h, out mesaj) : hizmetService.Ekle(h, out mesaj);
+        }
         private void btnMusteriEkle_Click(object sender, EventArgs e)
         {
             try // Beklenmeyen hata çıkarsa programı kapatmaz
@@ -267,7 +283,7 @@ namespace Proje
                 m.KayitTarihi = DateTime.Now; // Kayıt tarihi
 
                 string mesaj; // Dönüş mesajı
-                bool ok = musteriService.Ekle(m, out mesaj); // Kaydetme işlemi
+                bool ok = MusteriKaydet(m, false, out mesaj); // Kaydetme işlemi
                 MessageBox.Show(mesaj); // Kullanıcıya bilgi verir
 
                 if (ok) // Başarılıysa kutuları temizleyip yeniler
@@ -300,7 +316,7 @@ namespace Proje
                 m.Telefon = txtTelefon.Text.Trim(); // Yeni telefon
 
                 string mesaj; // Mesaj
-                bool ok = musteriService.Guncelle(m, out mesaj); // Güncelleme çağrısı
+                bool ok = MusteriKaydet(m, true, out mesaj); // Güncelleme çağrısı
                 MessageBox.Show(mesaj); // Mesaj
 
                 if (ok) // Başarılıysa yeniler
@@ -379,7 +395,7 @@ namespace Proje
                 h.SureDakika = sure; // Süre
 
                 string mesaj; // Mesaj
-                bool ok = hizmetService.Ekle(h, out mesaj); // Kayıt çağrısı
+                bool ok = HizmetKaydet(h, false, out mesaj); // Kayıt çağrısı
                 MessageBox.Show(mesaj); // Mesaj
 
                 if (ok) // Başarılıysa temizleyip yeniler
@@ -422,7 +438,7 @@ namespace Proje
                 h.SureDakika = sure; // Yeni süre
 
                 string mesaj; // Mesaj
-                bool ok = hizmetService.Guncelle(h, out mesaj); // Güncelleme çağrısı
+                bool ok = HizmetKaydet(h, true, out mesaj); // Güncelleme çağrısı
                 MessageBox.Show(mesaj); // Mesaj
 
                 if (ok) // Başarılıysa yeniler
