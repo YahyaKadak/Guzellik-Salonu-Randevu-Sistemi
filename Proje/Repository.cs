@@ -8,61 +8,53 @@ namespace Proje
     {
         public List<Musteri> TumunuGetir()
         {
-            List<Musteri> liste = new List<Musteri>(); // Müşterileri tutacak liste
-            MySqlConnection baglanti = DbBaglanti.BaglantiGetir(); // Bağlantı nesnesini alır
-            baglanti.Open(); // Veritabanı bağlantısını açar
-            MySqlCommand komut = new MySqlCommand("SELECT * FROM Musteriler ORDER BY MusteriId DESC", baglanti); // Müşterileri tersten çeken sorgu
-            MySqlDataReader dr = komut.ExecuteReader(); // Sorguyu çalıştırıp okuyucuyu başlatır
-            while (dr.Read()) // Satırlar bitene kadar tek tek okur
+            var liste = new List<Musteri>();
+            using (var baglanti = DbBaglanti.BaglantiGetir())
             {
-                Musteri m = new Musteri(); // Yeni müşteri nesnesi oluşturur
-                m.MusteriId = Convert.ToInt32(dr["MusteriId"]); // Müşteri ID'sini alır
-                m.AdSoyad = dr["AdSoyad"].ToString(); // Müşteri adını soyadını alır
-                m.Telefon = dr["Telefon"].ToString(); // Telefon boşsa da sorun olmaz
-                m.KayitTarihi = dr["KayitTarihi"] == DBNull.Value ? DateTime.Now : Convert.ToDateTime(dr["KayitTarihi"]); // Tarih boşsa şu anı alır
-                liste.Add(m); // Müşteriyi listeye ekler
+                baglanti.Open();
+                using (var komut = new MySqlCommand("SELECT * FROM Musteriler ORDER BY MusteriId DESC", baglanti))
+                using (var dr = komut.ExecuteReader())
+                {
+                    while (dr.Read())
+                    {
+                        liste.Add(new Musteri
+                        {
+                            MusteriId = Convert.ToInt32(dr["MusteriId"]),
+                            AdSoyad = dr["AdSoyad"].ToString(),
+                            Telefon = dr["Telefon"]?.ToString() ?? "",
+                            KayitTarihi = dr["KayitTarihi"] == DBNull.Value ? DateTime.Now : Convert.ToDateTime(dr["KayitTarihi"])
+                        });
+                    }
+                }
             }
-            baglanti.Close(); // Bağlantıyı kapatır
-            return liste; // Müşteri listesini geri döndürür
+            return liste;
         }
 
-        public bool Ekle(Musteri m)
-        {
-            MySqlConnection baglanti = DbBaglanti.BaglantiGetir(); // Bağlantı nesnesini alır
-            baglanti.Open(); // Veritabanı bağlantısını açar
-            string sql = "INSERT INTO Musteriler (AdSoyad, Telefon, KayitTarihi) VALUES (@AdSoyad, @Telefon, @KayitTarihi)"; // Parametreli ekleme sorgusu
-            MySqlCommand komut = new MySqlCommand(sql, baglanti); // SQL komutunu oluşturur
-            komut.Parameters.AddWithValue("@AdSoyad", m.AdSoyad); // AdSoyad parametresini verir
-            komut.Parameters.AddWithValue("@Telefon", m.Telefon ?? ""); // Telefon null ise boş metin gönderir
-            komut.Parameters.AddWithValue("@KayitTarihi", DateTime.Now); // Şimdilik kayıt anını alıyor
-            int adet = komut.ExecuteNonQuery(); // Etkilenen satır sayısını döndürür
-            baglanti.Close(); // Bağlantıyı kapatır
-            return adet > 0; // En az bir kayıt eklendiyse true döner
-        }
+        public bool Ekle(Musteri m) => Calistir(
+            "INSERT INTO Musteriler (AdSoyad, Telefon, KayitTarihi) VALUES (@AdSoyad, @Telefon, @KayitTarihi)",
+            ("@AdSoyad", m.AdSoyad),
+            ("@Telefon", m.Telefon ?? ""),
+            ("@KayitTarihi", DateTime.Now));
 
-        public bool Guncelle(Musteri m)
-        {
-            MySqlConnection baglanti = DbBaglanti.BaglantiGetir(); // Bağlantı nesnesini alır
-            baglanti.Open(); // Veritabanı bağlantısını açar
-            string sql = "UPDATE Musteriler SET AdSoyad=@AdSoyad, Telefon=@Telefon WHERE MusteriId=@MusteriId"; // Parametreli güncelleme sorgusu
-            MySqlCommand komut = new MySqlCommand(sql, baglanti); // SQL komutunu oluşturur
-            komut.Parameters.AddWithValue("@MusteriId", m.MusteriId); // Güncellenecek müşteri ID'si
-            komut.Parameters.AddWithValue("@AdSoyad", m.AdSoyad); // Yeni ad soyad bilgisi
-            komut.Parameters.AddWithValue("@Telefon", m.Telefon ?? ""); // Yeni telefon bilgisi
-            int adet = komut.ExecuteNonQuery(); // Etkilenen satır sayısını döndürür
-            baglanti.Close(); // Bağlantıyı kapatır
-            return adet > 0; // Güncelleme olduysa true döner
-        }
+        public bool Guncelle(Musteri m) => Calistir(
+            "UPDATE Musteriler SET AdSoyad=@AdSoyad, Telefon=@Telefon WHERE MusteriId=@MusteriId",
+            ("@MusteriId", m.MusteriId),
+            ("@AdSoyad", m.AdSoyad),
+            ("@Telefon", m.Telefon ?? ""));
 
-        public bool Sil(int id)
+        public bool Sil(int id) => Calistir("DELETE FROM Musteriler WHERE MusteriId=@id", ("@id", id));
+
+        private static bool Calistir(string sql, params (string Ad, object Deger)[] p)
         {
-            MySqlConnection baglanti = DbBaglanti.BaglantiGetir(); // Bağlantı nesnesini alır
-            baglanti.Open(); // Veritabanı bağlantısını açar
-            MySqlCommand komut = new MySqlCommand("DELETE FROM Musteriler WHERE MusteriId=@id", baglanti); // ID'ye göre silme sorgusu
-            komut.Parameters.AddWithValue("@id", id); // Silinecek müşteri ID'sini verir
-            int adet = komut.ExecuteNonQuery(); // Etkilenen satır sayısını döndürür
-            baglanti.Close(); // Bağlantıyı kapatır
-            return adet > 0; // Silme olduysa true döner
+            using (var baglanti = DbBaglanti.BaglantiGetir())
+            {
+                baglanti.Open();
+                using (var komut = new MySqlCommand(sql, baglanti))
+                {
+                    foreach (var (ad, deger) in p) komut.Parameters.AddWithValue(ad, deger ?? DBNull.Value);
+                    return komut.ExecuteNonQuery() > 0;
+                }
+            }
         }
     }
 
@@ -70,135 +62,180 @@ namespace Proje
     {
         public List<Hizmet> TumunuGetir()
         {
-            List<Hizmet> liste = new List<Hizmet>(); // Hizmetleri tutacak liste
-            MySqlConnection baglanti = DbBaglanti.BaglantiGetir(); // Bağlantı nesnesini alır
-            baglanti.Open(); // Veritabanı bağlantısını açar
-            MySqlCommand komut = new MySqlCommand("SELECT * FROM Hizmetler ORDER BY HizmetId DESC", baglanti); // Hizmetleri tersten çeken sorgu
-            MySqlDataReader dr = komut.ExecuteReader(); // Kayıtları okumaya başlar
-            while (dr.Read()) // Her hizmet satırını okur
+            var liste = new List<Hizmet>();
+            using (var baglanti = DbBaglanti.BaglantiGetir())
             {
-                Hizmet h = new Hizmet(); // Yeni hizmet nesnesi oluşturur
-                h.HizmetId = Convert.ToInt32(dr["HizmetId"]); // Hizmet ID'sini alır
-                h.HizmetAdi = dr["HizmetAdi"].ToString(); // Hizmet adını alır
-                h.Ucret = Convert.ToDecimal(dr["Ucret"]); // Hizmet ücretini alır
-                h.SureDakika = Convert.ToInt32(dr["SureDakika"]); // Hizmet süresini (dakika) alır
-                liste.Add(h); // Hizmeti listeye ekler
+                baglanti.Open();
+                using (var komut = new MySqlCommand("SELECT * FROM Hizmetler ORDER BY HizmetId DESC", baglanti))
+                using (var dr = komut.ExecuteReader())
+                {
+                    while (dr.Read())
+                    {
+                        liste.Add(new Hizmet
+                        {
+                            HizmetId = Convert.ToInt32(dr["HizmetId"]),
+                            HizmetAdi = dr["HizmetAdi"].ToString(),
+                            Ucret = Convert.ToDecimal(dr["Ucret"]),
+                            SureDakika = dr["SureDakika"] == DBNull.Value ? 30 : Convert.ToInt32(dr["SureDakika"])
+                        });
+                    }
+                }
             }
-            baglanti.Close(); // Bağlantıyı kapatır
-            return liste; // Hizmet listesini geri döndürür
+            return liste;
         }
 
-        public bool Ekle(Hizmet h)
-        {
-            MySqlConnection baglanti = DbBaglanti.BaglantiGetir(); // Bağlantı nesnesini alır
-            baglanti.Open(); // Veritabanı bağlantısını açar
-            string sql = "INSERT INTO Hizmetler (HizmetAdi, Ucret, SureDakika) VALUES (@HizmetAdi, @Ucret, @SureDakika)"; // Hizmet ekleme sorgusu
-            MySqlCommand komut = new MySqlCommand(sql, baglanti); // SQL komutunu oluşturur
-            komut.Parameters.AddWithValue("@HizmetAdi", h.HizmetAdi); // Hizmet adı parametresi
-            komut.Parameters.AddWithValue("@Ucret", h.Ucret); // Ücret parametresi
-            komut.Parameters.AddWithValue("@SureDakika", h.SureDakika); // Süre parametresi
-            int adet = komut.ExecuteNonQuery(); // Etkilenen satır sayısını döndürür
-            baglanti.Close(); // Bağlantıyı kapatır
-            return adet > 0; // Eklendiyse true döner
-        }
+        public bool Ekle(Hizmet h) => Calistir(
+            "INSERT INTO Hizmetler (HizmetAdi, Ucret, SureDakika) VALUES (@Ad, @Ucret, @Sure)",
+            ("@Ad", h.HizmetAdi), ("@Ucret", h.Ucret), ("@Sure", h.SureDakika));
 
-        public bool Guncelle(Hizmet h)
-        {
-            MySqlConnection baglanti = DbBaglanti.BaglantiGetir(); // Bağlantı nesnesini alır
-            baglanti.Open(); // Veritabanı bağlantısını açar
-            string sql = "UPDATE Hizmetler SET HizmetAdi=@HizmetAdi, Ucret=@Ucret, SureDakika=@SureDakika WHERE HizmetId=@HizmetId"; // Hizmet güncelleme sorgusu
-            MySqlCommand komut = new MySqlCommand(sql, baglanti); // SQL komutunu oluşturur
-            komut.Parameters.AddWithValue("@HizmetId", h.HizmetId); // Güncellenecek hizmet ID'si
-            komut.Parameters.AddWithValue("@HizmetAdi", h.HizmetAdi); // Yeni hizmet adı
-            komut.Parameters.AddWithValue("@Ucret", h.Ucret); // Yeni ücret
-            komut.Parameters.AddWithValue("@SureDakika", h.SureDakika); // Yeni süre
-            int adet = komut.ExecuteNonQuery(); // Etkilenen satır sayısını döndürür
-            baglanti.Close(); // Bağlantıyı kapatır
-            return adet > 0; // Güncellendiyse true döner
-        }
+        public bool Guncelle(Hizmet h) => Calistir(
+            "UPDATE Hizmetler SET HizmetAdi=@Ad, Ucret=@Ucret, SureDakika=@Sure WHERE HizmetId=@Id",
+            ("@Id", h.HizmetId), ("@Ad", h.HizmetAdi), ("@Ucret", h.Ucret), ("@Sure", h.SureDakika));
 
-        public bool Sil(int id)
+        public bool Sil(int id) => Calistir("DELETE FROM Hizmetler WHERE HizmetId=@id", ("@id", id));
+
+        private static bool Calistir(string sql, params (string Ad, object Deger)[] p)
         {
-            MySqlConnection baglanti = DbBaglanti.BaglantiGetir(); // Bağlantı nesnesini alır
-            baglanti.Open(); // Veritabanı bağlantısını açar
-            MySqlCommand komut = new MySqlCommand("DELETE FROM Hizmetler WHERE HizmetId=@id", baglanti); // Hizmet silme sorgusu
-            komut.Parameters.AddWithValue("@id", id); // Silinecek hizmet ID'si
-            int adet = komut.ExecuteNonQuery(); // Etkilenen satır sayısını döndürür
-            baglanti.Close(); // Bağlantıyı kapatır
-            return adet > 0; // Silindiyse true döner
+            using (var baglanti = DbBaglanti.BaglantiGetir())
+            {
+                baglanti.Open();
+                using (var komut = new MySqlCommand(sql, baglanti))
+                {
+                    foreach (var (ad, deger) in p) komut.Parameters.AddWithValue(ad, deger ?? DBNull.Value);
+                    return komut.ExecuteNonQuery() > 0;
+                }
+            }
         }
     }
 
     public class RandevuRepository
     {
-        public List<Randevu> TumunuGetir()
+        public List<Randevu> TumunuGetir() => FiltreliGetir();
+
+        public List<Randevu> FiltreliGetir(string arama = null, string durum = null, DateTime? tarih = null)
         {
-            List<Randevu> liste = new List<Randevu>(); // Randevuları tutacak liste
-            MySqlConnection baglanti = DbBaglanti.BaglantiGetir(); // Bağlantı nesnesini alır
-            baglanti.Open(); // Veritabanı bağlantısını açar
-            string sql = @"SELECT r.*, m.AdSoyad AS MusteriAdSoyad, h.HizmetAdi
-                           FROM Randevular r
-                           INNER JOIN Musteriler m ON r.MusteriId = m.MusteriId
-                           INNER JOIN Hizmetler h ON r.HizmetId = h.HizmetId
-                           ORDER BY r.RandevuTarihi DESC"; // Müşteri ve hizmet adıyla randevuları çeken JOIN sorgusu
-            MySqlCommand komut = new MySqlCommand(sql, baglanti); // SQL komutunu oluşturur
-            MySqlDataReader dr = komut.ExecuteReader(); // Kayıtları okumaya başlar
-            while (dr.Read()) // Her randevu satırını okur
+            var liste = new List<Randevu>();
+            using (var baglanti = DbBaglanti.BaglantiGetir())
             {
-                Randevu r = new Randevu(); // Yeni randevu nesnesi oluşturur
-                r.RandevuId = Convert.ToInt32(dr["RandevuId"]); // Randevu ID'sini alır
-                r.MusteriId = Convert.ToInt32(dr["MusteriId"]); // Müşteri ID'sini alır
-                r.HizmetId = Convert.ToInt32(dr["HizmetId"]); // Hizmet ID'sini alır
-                r.RandevuTarihi = Convert.ToDateTime(dr["RandevuTarihi"]); // Randevu tarihini alır
-                r.Durum = dr["Durum"].ToString(); // Randevu durumunu alır
-                r.MusteriAdSoyad = dr["MusteriAdSoyad"].ToString(); // Birleşen müşteri adını alır
-                r.HizmetAdi = dr["HizmetAdi"].ToString(); // Birleşen hizmet adını alır
-                liste.Add(r); // Randevuyu listeye ekler
+                baglanti.Open();
+                string sql = @"SELECT r.RandevuId, r.MusteriId, r.HizmetId, r.RandevuTarihi, r.Durum,
+                                      m.AdSoyad AS MusteriAdSoyad, h.HizmetAdi, h.Ucret AS HizmetUcreti
+                               FROM Randevular r
+                               INNER JOIN Musteriler m ON r.MusteriId = m.MusteriId
+                               INNER JOIN Hizmetler h ON r.HizmetId = h.HizmetId
+                               WHERE 1=1";
+
+                if (!string.IsNullOrWhiteSpace(arama)) sql += " AND (m.AdSoyad LIKE @Arama OR m.Telefon LIKE @Arama)";
+                if (!string.IsNullOrWhiteSpace(durum) && durum != "Tümü") sql += " AND r.Durum = @Durum";
+                if (tarih.HasValue) sql += " AND DATE(r.RandevuTarihi) = DATE(@Tarih)";
+                sql += " ORDER BY r.RandevuTarihi DESC";
+
+                using (var komut = new MySqlCommand(sql, baglanti))
+                {
+                    if (!string.IsNullOrWhiteSpace(arama)) komut.Parameters.AddWithValue("@Arama", "%" + arama.Trim() + "%");
+                    if (!string.IsNullOrWhiteSpace(durum) && durum != "Tümü") komut.Parameters.AddWithValue("@Durum", durum);
+                    if (tarih.HasValue) komut.Parameters.AddWithValue("@Tarih", tarih.Value.Date);
+
+                    using (var dr = komut.ExecuteReader())
+                    {
+                        while (dr.Read())
+                        {
+                            liste.Add(new Randevu
+                            {
+                                RandevuId = Convert.ToInt32(dr["RandevuId"]),
+                                MusteriId = Convert.ToInt32(dr["MusteriId"]),
+                                HizmetId = Convert.ToInt32(dr["HizmetId"]),
+                                RandevuTarihi = Convert.ToDateTime(dr["RandevuTarihi"]),
+                                Durum = dr["Durum"]?.ToString() ?? "Bekliyor",
+                                MusteriAdSoyad = dr["MusteriAdSoyad"].ToString(),
+                                HizmetAdi = dr["HizmetAdi"].ToString(),
+                                HizmetUcreti = dr["HizmetUcreti"] == DBNull.Value ? 0m : Convert.ToDecimal(dr["HizmetUcreti"])
+                            });
+                        }
+                    }
+                }
             }
-            baglanti.Close(); // Bağlantıyı kapatır
-            return liste; // Randevu listesini geri döndürür
+            return liste;
         }
 
-        public bool Ekle(Randevu r)
+        public bool CakismaVarMi(DateTime baslangic, DateTime bitis, int? haricRandevuId = null)
         {
-            MySqlConnection baglanti = DbBaglanti.BaglantiGetir(); // Bağlantı nesnesini alır
-            baglanti.Open(); // Veritabanı bağlantısını açar
-            string sql = "INSERT INTO Randevular (MusteriId, HizmetId, RandevuTarihi, Durum) VALUES (@MusteriId, @HizmetId, @RandevuTarihi, @Durum)"; // Randevu ekleme sorgusu
-            MySqlCommand komut = new MySqlCommand(sql, baglanti); // SQL komutunu oluşturur
-            komut.Parameters.AddWithValue("@MusteriId", r.MusteriId); // Müşteri ID parametresi
-            komut.Parameters.AddWithValue("@HizmetId", r.HizmetId); // Hizmet ID parametresi
-            komut.Parameters.AddWithValue("@RandevuTarihi", r.RandevuTarihi); // Randevu tarihi parametresi
-            komut.Parameters.AddWithValue("@Durum", string.IsNullOrWhiteSpace(r.Durum) ? "Bekliyor" : r.Durum); // Durum boşsa Bekliyor yapar
-            int adet = komut.ExecuteNonQuery(); // Etkilenen satır sayısını döndürür
-            baglanti.Close(); // Bağlantıyı kapatır
-            return adet > 0; // Eklendiyse true döner
+            using (var baglanti = DbBaglanti.BaglantiGetir())
+            {
+                baglanti.Open();
+                string sql = @"SELECT r.RandevuTarihi, IFNULL(h.SureDakika, 30) AS SureDakika
+                               FROM Randevular r
+                               INNER JOIN Hizmetler h ON r.HizmetId = h.HizmetId
+                               WHERE r.Durum <> 'İptal' AND DATE(r.RandevuTarihi) = DATE(@Tarih)" +
+                               (haricRandevuId.HasValue ? " AND r.RandevuId <> @Id" : "");
+
+                using (var komut = new MySqlCommand(sql, baglanti))
+                {
+                    komut.Parameters.AddWithValue("@Tarih", baslangic.Date);
+                    if (haricRandevuId.HasValue) komut.Parameters.AddWithValue("@Id", haricRandevuId.Value);
+
+                    using (var dr = komut.ExecuteReader())
+                    {
+                        while (dr.Read())
+                        {
+                            var mBas = Convert.ToDateTime(dr["RandevuTarihi"]);
+                            var mBit = mBas.AddMinutes(Convert.ToInt32(dr["SureDakika"]));
+                            if (baslangic < mBit && bitis > mBas) return true;
+                        }
+                    }
+                }
+            }
+            return false;
         }
 
-        public bool Guncelle(Randevu r)
+        public decimal TamamlananCiroGetir(DateTime? bas = null, DateTime? bit = null)
         {
-            MySqlConnection baglanti = DbBaglanti.BaglantiGetir(); // Bağlantı nesnesini alır
-            baglanti.Open(); // Veritabanı bağlantısını açar
-            string sql = "UPDATE Randevular SET MusteriId=@MusteriId, HizmetId=@HizmetId, RandevuTarihi=@RandevuTarihi, Durum=@Durum WHERE RandevuId=@RandevuId"; // Randevu güncelleme sorgusu
-            MySqlCommand komut = new MySqlCommand(sql, baglanti); // SQL komutunu oluşturur
-            komut.Parameters.AddWithValue("@RandevuId", r.RandevuId); // Güncellenecek randevu ID'si
-            komut.Parameters.AddWithValue("@MusteriId", r.MusteriId); // Yeni müşteri ID
-            komut.Parameters.AddWithValue("@HizmetId", r.HizmetId); // Yeni hizmet ID
-            komut.Parameters.AddWithValue("@RandevuTarihi", r.RandevuTarihi); // Yeni randevu tarihi
-            komut.Parameters.AddWithValue("@Durum", r.Durum); // Yeni randevu durumu
-            int adet = komut.ExecuteNonQuery(); // Etkilenen satır sayısını döndürür
-            baglanti.Close(); // Bağlantıyı kapatır
-            return adet > 0; // Güncellendiyse true döner
+            using (var baglanti = DbBaglanti.BaglantiGetir())
+            {
+                baglanti.Open();
+                string sql = @"SELECT IFNULL(SUM(h.Ucret), 0)
+                               FROM Randevular r
+                               INNER JOIN Hizmetler h ON r.HizmetId = h.HizmetId
+                               WHERE r.Durum = 'Tamamlandı'";
+                if (bas.HasValue) sql += " AND r.RandevuTarihi >= @Bas";
+                if (bit.HasValue) sql += " AND r.RandevuTarihi <= @Bit";
+
+                using (var komut = new MySqlCommand(sql, baglanti))
+                {
+                    if (bas.HasValue) komut.Parameters.AddWithValue("@Bas", bas.Value);
+                    if (bit.HasValue) komut.Parameters.AddWithValue("@Bit", bit.Value);
+                    var sonuc = komut.ExecuteScalar();
+                    return sonuc == null || sonuc == DBNull.Value ? 0m : Convert.ToDecimal(sonuc);
+                }
+            }
         }
 
-        public bool Sil(int id)
+        public bool DurumGuncelle(int randevuId, string yeniDurum) => Calistir(
+            "UPDATE Randevular SET Durum=@Durum WHERE RandevuId=@Id", ("@Durum", yeniDurum), ("@Id", randevuId));
+
+        public bool Ekle(Randevu r) => Calistir(
+            "INSERT INTO Randevular (MusteriId, HizmetId, RandevuTarihi, Durum) VALUES (@MusteriId, @HizmetId, @Tarih, @Durum)",
+            ("@MusteriId", r.MusteriId), ("@HizmetId", r.HizmetId), ("@Tarih", r.RandevuTarihi),
+            ("@Durum", string.IsNullOrWhiteSpace(r.Durum) ? "Bekliyor" : r.Durum));
+
+        public bool Guncelle(Randevu r) => Calistir(
+            "UPDATE Randevular SET MusteriId=@MusteriId, HizmetId=@HizmetId, RandevuTarihi=@Tarih, Durum=@Durum WHERE RandevuId=@Id",
+            ("@Id", r.RandevuId), ("@MusteriId", r.MusteriId), ("@HizmetId", r.HizmetId),
+            ("@Tarih", r.RandevuTarihi), ("@Durum", r.Durum));
+
+        public bool Sil(int id) => Calistir("DELETE FROM Randevular WHERE RandevuId=@id", ("@id", id));
+
+        private static bool Calistir(string sql, params (string Ad, object Deger)[] p)
         {
-            MySqlConnection baglanti = DbBaglanti.BaglantiGetir(); // Bağlantı nesnesini alır
-            baglanti.Open(); // Veritabanı bağlantısını açar
-            MySqlCommand komut = new MySqlCommand("DELETE FROM Randevular WHERE RandevuId=@id", baglanti); // Randevu silme sorgusu
-            komut.Parameters.AddWithValue("@id", id); // Silinecek randevu ID'si
-            int adet = komut.ExecuteNonQuery(); // Etkilenen satır sayısını döndürür
-            baglanti.Close(); // Bağlantıyı kapatır
-            return adet > 0; // Silindiyse true döner
+            using (var baglanti = DbBaglanti.BaglantiGetir())
+            {
+                baglanti.Open();
+                using (var komut = new MySqlCommand(sql, baglanti))
+                {
+                    foreach (var (ad, deger) in p) komut.Parameters.AddWithValue(ad, deger ?? DBNull.Value);
+                    return komut.ExecuteNonQuery() > 0;
+                }
+            }
         }
     }
 }
