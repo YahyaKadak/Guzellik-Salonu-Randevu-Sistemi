@@ -334,6 +334,13 @@ namespace Proje
             }
         }
 
+        private bool SilmeyiOnayla(string kayitTuru)
+        {
+            var sonuc = MessageBox.Show($"{kayitTuru} kaydını silmek istiyor musunuz?",
+                "Silme onayı", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+                MessageBoxDefaultButton.Button2);
+            return sonuc == DialogResult.Yes;
+        }
         private void btnMusteriSil_Click(object sender, EventArgs e)
         {
             if (seciliMusteriId <= 0) // Seçim yoksa uyarır
@@ -341,6 +348,8 @@ namespace Proje
                 MessageBox.Show("Lütfen silinecek müşteriyi seçin."); // Uyarı
                 return; // Çıkar
             }
+
+            if (!SilmeyiOnayla("Müşteri")) return;
 
             try // Silme denemesi
             {
@@ -465,6 +474,8 @@ namespace Proje
                 return; // Çıkar
             }
 
+            if (!SilmeyiOnayla("Hizmet")) return;
+
             try // Silme denemesi
             {
                 string mesaj; // Mesaj
@@ -575,6 +586,8 @@ namespace Proje
                 MessageBox.Show("Lütfen silinecek randevuyu seçin."); // Uyarı
                 return; // Çıkar
             }
+
+            if (!SilmeyiOnayla("Randevu")) return;
 
             try // Silme denemesi
             {
