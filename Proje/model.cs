@@ -5,38 +5,40 @@ namespace Proje
 {
     public class DbBaglanti
     {
-        private static string baglantiCumlesi = "Server=localhost;Database=GuzellikSalonuDB;Uid=root;Pwd="; // MySQL bağlantı cümlesi 
+        // GitHub'a gönderirken Pwd kısmını boş bırak; yerelde test ederken 741852 yaz
+        private static string baglantiCumlesi = "Server=localhost;Database=GuzellikSalonuDB;Uid=root;Pwd=;";
 
         public static MySqlConnection BaglantiGetir()
         {
-            return new MySqlConnection(baglantiCumlesi); // Yeni bağlantı nesnesi oluşturur
+            return new MySqlConnection(baglantiCumlesi);
         }
     }
 
     public class Musteri
     {
-        public int MusteriId { get; set; } // Müşteri ID
-        public string AdSoyad { get; set; } // Ad soyad
-        public string Telefon { get; set; } // Telefon
-        public DateTime KayitTarihi { get; set; } // Kayıt tarihi
+        public int MusteriId { get; set; }
+        public string AdSoyad { get; set; }
+        public string Telefon { get; set; }
+        public DateTime KayitTarihi { get; set; }
     }
 
     public class Hizmet
     {
-        public int HizmetId { get; set; } // Hizmet ID
-        public string HizmetAdi { get; set; } // Hizmet adı
-        public decimal Ucret { get; set; } // Ücret
-        public int SureDakika { get; set; } // Süre (dakika)
+        public int HizmetId { get; set; }
+        public string HizmetAdi { get; set; }
+        public decimal Ucret { get; set; }
+        public int SureDakika { get; set; } = 30;
     }
 
     public class Randevu
     {
-        public int RandevuId { get; set; } // Randevu ID
-        public int MusteriId { get; set; } // Müşteri ID
-        public int HizmetId { get; set; } // Hizmet ID
-        public DateTime RandevuTarihi { get; set; } // Randevu tarihi
-        public string Durum { get; set; } // Durum
-        public string MusteriAdSoyad { get; set; } // Müşteri adı
-        public string HizmetAdi { get; set; } // Hizmet adı
+        public int RandevuId { get; set; }
+        public int MusteriId { get; set; }
+        public int HizmetId { get; set; }
+        public DateTime RandevuTarihi { get; set; }
+        public string Durum { get; set; } = "Bekliyor";
+        public string MusteriAdSoyad { get; set; }
+        public string HizmetAdi { get; set; }
+        public decimal HizmetUcreti { get; set; }
     }
 }
