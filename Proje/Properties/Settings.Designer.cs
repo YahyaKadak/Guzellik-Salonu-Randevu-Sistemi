@@ -8,21 +8,29 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
+// Sınıfların ad alanını belirler.
 namespace Proje.Properties
 {
 
 
+    // Sınıf veya yöntem özelliğini belirtir.
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
+    // Sınıf veya yöntem özelliğini belirtir.
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Editors.SettingsDesigner.SettingsSingleFileGenerator", "11.0.0.0")]
+    // settings sınıfını tanımlar.
     internal sealed partial class Settings : global::System.Configuration.ApplicationSettingsBase
     {
 
+        // default ınstance alanını tanımlar.
         private static Settings defaultInstance = ((Settings)(global::System.Configuration.ApplicationSettingsBase.Synchronized(new Settings())));
 
+        // Sınıf üyesini tanımlar.
         public static Settings Default
         {
+            // İlgili işlemin devamını belirtir.
             get
             {
+                // Hesaplanan sonucu döndürür.
                 return defaultInstance;
             }
         }

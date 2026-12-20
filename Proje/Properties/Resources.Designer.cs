@@ -8,6 +8,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
+// Sınıfların ad alanını belirler.
 namespace Proje.Properties
 {
 
@@ -19,17 +20,25 @@ namespace Proje.Properties
     // ResGen ya da Visual Studio gibi bir araç ile oluşturuldu.
     // Bir üye eklemek ya da kaldırmak için .ResX dosyanızı düyenleyin, sonra da ResGen
     // öğesini /str seçeneğiyle yeniden çalıştırın veya VS projenizi yeniden derleyin.
+    // Sınıf veya yöntem özelliğini belirtir.
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "4.0.0.0")]
+    // Sınıf veya yöntem özelliğini belirtir.
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+    // Sınıf veya yöntem özelliğini belirtir.
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
+    // resources sınıfını tanımlar.
     internal class Resources
     {
 
+        // resource man alanını tanımlar.
         private static global::System.Resources.ResourceManager resourceMan;
 
+        // resource culture alanını tanımlar.
         private static global::System.Globalization.CultureInfo resourceCulture;
 
+        // Sınıf veya yöntem özelliğini belirtir.
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
+        // Sınıf üyesini tanımlar.
         internal Resources()
         {
         }
@@ -37,16 +46,23 @@ namespace Proje.Properties
         /// <summary>
         ///   Bu sınıf tarafından kullanılan, önbelleğe alınmış ResourceManager örneğini döndürür.
         /// </summary>
+        // Sınıf veya yöntem özelliğini belirtir.
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
+        // Sınıf üyesini tanımlar.
         internal static global::System.Resources.ResourceManager ResourceManager
         {
+            // İlgili işlemin devamını belirtir.
             get
             {
+                // Gerekli değerin boş olup olmadığını kontrol eder.
                 if ((resourceMan == null))
                 {
+                    // Değerin ilgili bölümünü belirtir.
                     global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("Proje.Properties.Resources", typeof(Resources).Assembly);
+                    // resource man değerini ayarlar.
                     resourceMan = temp;
                 }
+                // Hesaplanan sonucu döndürür.
                 return resourceMan;
             }
         }
@@ -55,15 +71,21 @@ namespace Proje.Properties
         ///   Geçerli iş parçacığının CurrentUICulture özelliğini, türü kesin belirlenmiş
         ///   bu kaynak sınıfını kullanan tüm kaynak aramaları için geçersiz kılar.
         /// </summary>
+        // Sınıf veya yöntem özelliğini belirtir.
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
+        // Sınıf üyesini tanımlar.
         internal static global::System.Globalization.CultureInfo Culture
         {
+            // İlgili işlemin devamını belirtir.
             get
             {
+                // Hesaplanan sonucu döndürür.
                 return resourceCulture;
             }
+            // İlgili işlemin devamını belirtir.
             set
             {
+                // resource culture değerini ayarlar.
                 resourceCulture = value;
             }
         }
