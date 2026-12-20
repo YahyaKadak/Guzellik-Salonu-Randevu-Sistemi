@@ -2,6 +2,18 @@
 
 C# Windows Forms ve MySQL ile geliştirilen masaüstü randevu yönetim uygulaması.
 
+## Uygulama ne işe yarar?
+
+Salon müşterilerini ve hizmetleri kaydeder. Randevuları, çakışan saatleri ve tamamlanan randevuların günlük cirosunu takip eder.
+
+## Nasıl kullanılır?
+
+1. Müşteriler ekranında ad soyad ve telefon bilgilerini girip Ekle düğmesine basın.
+2. Hizmetler ekranında hizmet adı, ücret ve süreyi girip kaydedin.
+3. Randevular ekranında müşteri, hizmet, tarih ve saati seçip Ekle düğmesine basın.
+4. Güncellemek veya silmek için listeden kaydı seçin. Silme işleminde onay istenir.
+5. Randevu durumunu Tamamlandı yapınca günlük ciro güncellenir. Arama ve filtrelerle listeyi daraltabilirsiniz.
+
 ## Özellikler
 
 - Müşteri, hizmet ve randevu ekleme, güncelleme ve silme
