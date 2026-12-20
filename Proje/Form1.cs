@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace Proje
@@ -21,8 +22,89 @@ namespace Proje
             Text = "VENÜS Güzellik Salonu - Randevu Takip Sistemi"; // Form başlığı
         }
 
+        private readonly TextBox txtArama = new TextBox();
+        private readonly ComboBox cmbDurumFiltre = new ComboBox();
+        private readonly CheckBox chkTarihFiltre = new CheckBox();
+        private readonly DateTimePicker dtpFiltreTarih = new DateTimePicker();
+        private readonly Label lblBugunkuRandevu = new Label();
+        private readonly Label lblBekleyenRandevu = new Label();
+        private readonly Label lblGunlukCiro = new Label();
+        private readonly System.Windows.Forms.Timer aramaZamanlayici = new System.Windows.Forms.Timer();
+        private bool filtreHazir;
+
+        private void FiltreleriHazirla()
+        {
+            var kartlar = new FlowLayoutPanel { Location = new Point(29, 250), Height = 38,
+                Width = Math.Max(300, pnlRandevular.ClientSize.Width - 58),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, WrapContents = false };
+            foreach (var etiket in new[] { lblBugunkuRandevu, lblBekleyenRandevu, lblGunlukCiro })
+            {
+                etiket.AutoSize = false;
+                etiket.Size = new Size(215, 32);
+                etiket.TextAlign = ContentAlignment.MiddleCenter;
+                etiket.BackColor = Color.FromArgb(120, 42, 76);
+                etiket.ForeColor = Color.White;
+                kartlar.Controls.Add(etiket);
+            }
+            var cubuk = new FlowLayoutPanel { Location = new Point(29, 291), Height = 38,
+                Width = Math.Max(300, pnlRandevular.ClientSize.Width - 58),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, WrapContents = false };
+            txtArama.Width = 145;
+            txtArama.AccessibleName = "Müşteri adı veya telefon ara";
+            cmbDurumFiltre.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbDurumFiltre.Width = 110;
+            cmbDurumFiltre.Items.AddRange(new object[] { "Tümü", "Bekliyor", "Onaylandı", "Tamamlandı", "İptal" });
+            cmbDurumFiltre.SelectedIndex = 0;
+            chkTarihFiltre.Text = "Tarih";
+            chkTarihFiltre.AutoSize = true;
+            dtpFiltreTarih.Format = DateTimePickerFormat.Short;
+            dtpFiltreTarih.Width = 105;
+            dtpFiltreTarih.Enabled = false;
+            var temizle = new Button { Text = "Filtreyi temizle", AutoSize = true };
+            cubuk.Controls.Add(new Label { Text = "Ara", AutoSize = true, Margin = new Padding(3, 7, 3, 3) });
+            cubuk.Controls.Add(txtArama);
+            cubuk.Controls.Add(cmbDurumFiltre);
+            cubuk.Controls.Add(chkTarihFiltre);
+            cubuk.Controls.Add(dtpFiltreTarih);
+            cubuk.Controls.Add(temizle);
+            pnlRandevular.Controls.Add(kartlar);
+            pnlRandevular.Controls.Add(cubuk);
+            dgvRandevular.Dock = DockStyle.None;
+            dgvRandevular.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            dgvRandevular.SetBounds(29, 335, Math.Max(100, pnlRandevular.ClientSize.Width - 58),
+                Math.Max(100, pnlRandevular.ClientSize.Height - 350));
+            dgvRandevular.ReadOnly = true;
+            dgvRandevular.AllowUserToAddRows = false;
+            dgvRandevular.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvRandevular.MultiSelect = false;
+            aramaZamanlayici.Interval = 350;
+            aramaZamanlayici.Tick += (s, e) => { aramaZamanlayici.Stop(); RandevulariYukle(); };
+            txtArama.TextChanged += (s, e) => {
+                if (filtreHazir) { aramaZamanlayici.Stop(); aramaZamanlayici.Start(); }
+            };
+            cmbDurumFiltre.SelectedIndexChanged += (s, e) => { if (filtreHazir) RandevulariYukle(); };
+            chkTarihFiltre.CheckedChanged += (s, e) => {
+                dtpFiltreTarih.Enabled = chkTarihFiltre.Checked;
+                if (filtreHazir) RandevulariYukle();
+            };
+            dtpFiltreTarih.ValueChanged += (s, e) => { if (filtreHazir && chkTarihFiltre.Checked) RandevulariYukle(); };
+            temizle.Click += (s, e) => {
+                filtreHazir = false;
+                aramaZamanlayici.Stop();
+                txtArama.Clear();
+                cmbDurumFiltre.SelectedIndex = 0;
+                chkTarihFiltre.Checked = false;
+                dtpFiltreTarih.Value = DateTime.Today;
+                filtreHazir = true;
+                RandevulariYukle();
+            };
+            FormClosed += (s, e) => aramaZamanlayici.Dispose();
+            filtreHazir = true;
+        }
+
         private void Form1_Load(object sender, EventArgs e)
         {
+            FiltreleriHazirla();
             TemayiAyarla(); // Görseldeki mürdüm-krem tonları uygular
 
             cmbDurum.Items.Clear(); // Durum listesini temizler
@@ -33,9 +115,17 @@ namespace Proje
             dtpRandevuTarihi.CustomFormat = "dd.MM.yyyy HH:mm"; // Tarih ve saat görünümü
 
             PanelAc(pnlRandevular, btnMenuRandevu); // Açılışta randevu ekranı gelir
-            MusterileriYukle(); // Müşteri tablosu ve kutusunu doldurur
-            HizmetleriYukle(); // Hizmet tablosu ve kutusunu doldurur
-            RandevulariYukle(); // Randevu tablosunu doldurur
+            try
+            {
+                MusterileriYukle();
+                HizmetleriYukle();
+                RandevulariYukle();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Veritabanına bağlanılamadı: " + ex.Message);
+            }
+
         }
 
         private void TemayiAyarla()
@@ -144,11 +234,29 @@ namespace Proje
 
         private void RandevulariYukle()
         {
-            var liste = randevuService.Listele(); // Randevuları çeker
-            dgvRandevular.DataSource = null; // Tabloyu sıfırlar
-            dgvRandevular.DataSource = liste; // Tabloya bağlar
+            if (!filtreHazir) return;
+            try
+            {
+                var tumu = randevuService.Listele();
+                var durum = cmbDurumFiltre.SelectedItem?.ToString();
+                DateTime? tarih = chkTarihFiltre.Checked ? (DateTime?)dtpFiltreTarih.Value.Date : null;
+                var liste = randevuService.Listele(txtArama.Text, durum, tarih);
+                seciliRandevuId = 0;
+                dgvRandevular.DataSource = null;
+                dgvRandevular.DataSource = liste;
+                foreach (string ad in new[] { "MusteriId", "HizmetId" })
+                    if (dgvRandevular.Columns[ad] != null) dgvRandevular.Columns[ad].Visible = false;
+                var bugun = tumu.Where(r => r.RandevuTarihi.Date == DateTime.Today).ToList();
+                lblBugunkuRandevu.Text = "Bugünkü randevu: " + bugun.Count;
+                lblBekleyenRandevu.Text = "Bekleyen: " + tumu.Count(r => r.Durum == "Bekliyor");
+                lblGunlukCiro.Text = "Bugünkü ciro: " + bugun.Where(r => r.Durum == "Tamamlandı")
+                    .Sum(r => r.HizmetUcreti).ToString("N2") + " ₺";
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Randevular yüklenemedi: " + ex.Message);
+            }
         }
-
         private void btnMusteriEkle_Click(object sender, EventArgs e)
         {
             try // Beklenmeyen hata çıkarsa programı kapatmaz
@@ -377,32 +485,40 @@ namespace Proje
             }
         }
 
-        private void btnRandevuEkle_Click(object sender, EventArgs e)
+        private readonly RandevuValidator randevuFormValidator = new RandevuValidator();
+
+        private bool RandevuDogrulaVeEkle(Randevu randevu, out string mesaj)
         {
-            try // Ekleme denemesi
-            {
-                Randevu r = new Randevu(); // Yeni randevu
-                r.MusteriId = cmbMusteri.SelectedValue != null ? Convert.ToInt32(cmbMusteri.SelectedValue) : 0; // Müşteri ID
-                r.HizmetId = cmbHizmet.SelectedValue != null ? Convert.ToInt32(cmbHizmet.SelectedValue) : 0; // Hizmet ID
-                r.RandevuTarihi = dtpRandevuTarihi.Value; // Randevu tarih-saat
-                r.Durum = cmbDurum.Text; // Durum
-
-                string mesaj; // Mesaj
-                bool ok = randevuService.Ekle(r, out mesaj); // Kayıt çağrısı
-                MessageBox.Show(mesaj); // Mesaj
-
-                if (ok) // Başarılıysa yeniler
-                {
-                    seciliRandevuId = 0; // Sıfırlar
-                    RandevulariYukle(); // Yeniler
-                }
-            }
-            catch (Exception ex) // Hata yakalama
-            {
-                MessageBox.Show("Hata: " + ex.Message); // Hata mesajı
-            }
+            mesaj = randevuFormValidator.KontrolEt(randevu);
+            if (!string.IsNullOrWhiteSpace(mesaj)) return false;
+            return randevuService.Ekle(randevu, out mesaj);
         }
 
+        private void btnRandevuEkle_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                var randevu = new Randevu
+                {
+                    MusteriId = cmbMusteri.SelectedValue == null ? 0 : Convert.ToInt32(cmbMusteri.SelectedValue),
+                    HizmetId = cmbHizmet.SelectedValue == null ? 0 : Convert.ToInt32(cmbHizmet.SelectedValue),
+                    RandevuTarihi = dtpRandevuTarihi.Value,
+                    Durum = cmbDurum.SelectedItem?.ToString() ?? "Bekliyor"
+                };
+                if (!RandevuDogrulaVeEkle(randevu, out string mesaj))
+                {
+                    MessageBox.Show(mesaj, "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                MessageBox.Show(mesaj, "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                seciliRandevuId = 0;
+                RandevulariYukle();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Hata: " + ex.Message);
+            }
+        }
         private void btnRandevuGuncelle_Click(object sender, EventArgs e)
         {
             if (seciliRandevuId <= 0) // Seçim kontrolü

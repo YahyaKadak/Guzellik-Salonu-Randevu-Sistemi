@@ -166,12 +166,12 @@ namespace Proje
                 string sql = @"SELECT r.RandevuTarihi, IFNULL(h.SureDakika, 30) AS SureDakika
                                FROM Randevular r
                                INNER JOIN Hizmetler h ON r.HizmetId = h.HizmetId
-                               WHERE r.Durum <> 'İptal' AND DATE(r.RandevuTarihi) = DATE(@Tarih)" +
+                               WHERE r.Durum <> 'İptal' AND r.RandevuTarihi < @Bit" +
                                (haricRandevuId.HasValue ? " AND r.RandevuId <> @Id" : "");
 
                 using (var komut = new MySqlCommand(sql, baglanti))
                 {
-                    komut.Parameters.AddWithValue("@Tarih", baslangic.Date);
+                    komut.Parameters.AddWithValue("@Bit", bitis);
                     if (haricRandevuId.HasValue) komut.Parameters.AddWithValue("@Id", haricRandevuId.Value);
 
                     using (var dr = komut.ExecuteReader())

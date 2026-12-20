@@ -93,47 +93,60 @@ namespace Proje
 
     public class RandevuService
     {
-        private RandevuRepository repo = new RandevuRepository(); // Randevu repo nesnesi
-        private RandevuValidator validator = new RandevuValidator(); // Randevu kontrol nesnesi
+        private readonly RandevuRepository repo = new RandevuRepository();
+        private readonly HizmetRepository hizmetRepo = new HizmetRepository();
+        private readonly RandevuValidator validator = new RandevuValidator();
 
-        public List<Randevu> Listele()
+        public List<Randevu> Listele(string arama = null, string durum = null, DateTime? tarih = null)
+            => repo.FiltreliGetir(arama, durum, tarih);
+
+        private string KontrolEt(Randevu r, bool guncelleme)
         {
-            return repo.TumunuGetir(); // Randevuları getirir
+            bool tarihDegismedi = false;
+            if (guncelleme && r != null)
+            {
+                var eski = repo.TumunuGetir().Find(x => x.RandevuId == r.RandevuId);
+                if (eski == null) return "Randevu bulunamadı.";
+                tarihDegismedi = eski.RandevuTarihi == r.RandevuTarihi;
+            }
+            string mesaj = validator.KontrolEt(r, tarihDegismedi);
+            if (mesaj != "") return mesaj;
+            var hizmet = hizmetRepo.TumunuGetir().Find(x => x.HizmetId == r.HizmetId);
+            if (hizmet == null) return "Seçilen hizmet bulunamadı.";
+            if (r.Durum != "İptal")
+            {
+                int sure = hizmet.SureDakika > 0 ? hizmet.SureDakika : 30;
+                if (repo.CakismaVarMi(r.RandevuTarihi, r.RandevuTarihi.AddMinutes(sure),
+                    guncelleme ? (int?)r.RandevuId : null))
+                    return "Bu saat aralığında başka bir randevu var.";
+            }
+            return "";
         }
 
         public bool Ekle(Randevu r, out string mesaj)
         {
-            var mevcutlar = repo.TumunuGetir(); // Çakışma kontrolü için mevcut randevular
-            mesaj = validator.KontrolEt(r, mevcutlar); // Tarih ve çakışma kontrolü
-            if (mesaj != "") return false; // Sorun varsa kaydetmez
-
-            bool ok = repo.Ekle(r); // Randevuyu kaydeder
-            mesaj = ok ? "Randevu oluşturuldu." : "Randevu oluşturulamadı."; // Sonuç mesajı
-            return ok; // İşlem sonucu
+            mesaj = KontrolEt(r, false);
+            if (mesaj != "") return false;
+            bool ok = repo.Ekle(r);
+            mesaj = ok ? "Randevu oluşturuldu." : "Randevu oluşturulamadı.";
+            return ok;
         }
 
         public bool Guncelle(Randevu r, out string mesaj)
         {
-            var mevcutlar = repo.TumunuGetir(); // Çakışma kontrolü için mevcut randevular
-            mesaj = validator.KontrolEt(r, mevcutlar); // Güncelleme öncesi kontrol
-            if (mesaj != "") return false; // Sorun varsa güncellemez
-
-            bool ok = repo.Guncelle(r); // Randevuyu günceller
-            mesaj = ok ? "Randevu güncellendi." : "Randevu güncellenemedi."; // Sonuç mesajı
-            return ok; // İşlem sonucu
+            mesaj = KontrolEt(r, true);
+            if (mesaj != "") return false;
+            bool ok = repo.Guncelle(r);
+            mesaj = ok ? "Randevu güncellendi." : "Randevu güncellenemedi.";
+            return ok;
         }
 
         public bool Sil(int id, out string mesaj)
         {
-            if (id <= 0) // ID kontrolü
-            {
-                mesaj = "Geçerli bir randevu seçilmedi."; // Hata mesajı
-                return false; // Silmez
-            }
-
-            bool ok = repo.Sil(id); // Randevuyu siler
-            mesaj = ok ? "Randevu silindi." : "Randevu silinemedi."; // Sonuç mesajı
-            return ok; // İşlem sonucu
+            if (id <= 0) { mesaj = "Lütfen geçerli bir randevu seçin."; return false; }
+            bool ok = repo.Sil(id);
+            mesaj = ok ? "Randevu silindi." : "Randevu silinemedi.";
+            return ok;
         }
     }
 }

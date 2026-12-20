@@ -29,29 +29,17 @@ namespace Proje
 
     public class RandevuValidator
     {
-        public string KontrolEt(Randevu r, List<Randevu> mevcutRandevular = null)
+        public string KontrolEt(Randevu r, bool tarihDegismedi = false)
         {
-            if (r == null) return "Randevu bilgisi boş geldi."; // Nesne boşsa uyarır
-            if (r.MusteriId <= 0) return "Lütfen bir müşteri seçin."; // Müşteri seçimi zorunlu
-            if (r.HizmetId <= 0) return "Lütfen bir hizmet seçin."; // Hizmet seçimi zorunlu
-            if (r.RandevuTarihi < DateTime.Now.AddMinutes(-5)) return "Geçmiş bir zamana randevu verilmez."; // Geçmiş tarih kontrolü
-
-            if (mevcutRandevular != null) // Çakışma listesi gönderildiyse bakar
-            {
-                foreach (var item in mevcutRandevular) // Mevcut randevuları gezer
-                {
-                    if (item.RandevuId != r.RandevuId && item.Durum != "İptal") // Kendisi ve iptal olanlar hariç
-                    {
-                        double farkDakika = Math.Abs((item.RandevuTarihi - r.RandevuTarihi).TotalMinutes); // İki randevu arasındaki dakika farkı
-                        if (farkDakika < 30) // 30 dakika içindeyse çakışma sayar
-                        {
-                            return "Bu saat aralığında başka bir randevu var."; // Çakışma mesajı
-                        }
-                    }
-                }
-            }
-
-            return ""; // Sorun yoksa boş metin döner
+            if (r == null) return "Randevu bilgisi boş geldi.";
+            if (r.MusteriId <= 0) return "Lütfen bir müşteri seçin.";
+            if (r.HizmetId <= 0) return "Lütfen bir hizmet seçin.";
+            if (!tarihDegismedi && r.RandevuTarihi < DateTime.Now.AddMinutes(-5))
+                return "Geçmiş bir zamana randevu verilmez.";
+            if (r.Durum != "Bekliyor" && r.Durum != "Onaylandı" &&
+                r.Durum != "Tamamlandı" && r.Durum != "İptal")
+                return "Geçerli bir durum seçin.";
+            return "";
         }
     }
 }
