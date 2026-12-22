@@ -33,3 +33,25 @@ CREATE TABLE IF NOT EXISTS Randevular (
     INDEX idx_randevular_hizmet (HizmetId),
     INDEX idx_randevular_tarih_durum (RandevuTarihi, Durum)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Örnek müşteriler. Aynı ad varsa yeniden eklenmez.
+INSERT INTO Musteriler (AdSoyad, Telefon)
+SELECT ornek.AdSoyad, ornek.Telefon
+FROM (
+    SELECT 'Deniz Yılmaz' AS AdSoyad, '00000000001' AS Telefon
+    UNION ALL SELECT 'Ece Demir', '00000000002'
+    UNION ALL SELECT 'Ada Kaya', '00000000003'
+) AS ornek
+LEFT JOIN Musteriler AS mevcut ON mevcut.AdSoyad = ornek.AdSoyad
+WHERE mevcut.MusteriId IS NULL;
+
+-- Örnek hizmetler. Aynı ad varsa yeniden eklenmez.
+INSERT INTO Hizmetler (HizmetAdi, Ucret, SureDakika)
+SELECT ornek.HizmetAdi, ornek.Ucret, ornek.SureDakika
+FROM (
+    SELECT 'Saç kesimi' AS HizmetAdi, 450.00 AS Ucret, 45 AS SureDakika
+    UNION ALL SELECT 'Fön', 250.00, 30
+    UNION ALL SELECT 'Manikür', 350.00, 40
+) AS ornek
+LEFT JOIN Hizmetler AS mevcut ON mevcut.HizmetAdi = ornek.HizmetAdi
+WHERE mevcut.HizmetId IS NULL;

@@ -1,4 +1,4 @@
-﻿// System ad alanını kullanır.
+// System ad alanını kullanır.
 using System;
 // System.Collections.Generic ad alanını kullanır.
 using System.Collections.Generic;
@@ -6,105 +6,6 @@ using System.Collections.Generic;
 // Sınıfların ad alanını belirler.
 namespace Proje
 {
-    // müşteri servis sınıfını tanımlar.
-    public class MusteriService
-    {
-        private MusteriRepository repo = new MusteriRepository(); // Müşteri repo nesnesi
-        private MusteriValidator validator = new MusteriValidator(); // Müşteri kontrol nesnesi
-
-        // Kayıtları listeler.
-        public List<Musteri> Listele()
-        {
-            return repo.TumunuGetir(); // Tüm müşterileri getirir
-        }
-
-        // Yeni kaydı ekler.
-        public bool Ekle(Musteri m, out string mesaj)
-        {
-            mesaj = validator.KontrolEt(m); // Önce veriyi kontrol eder
-            if (mesaj != "") return false; // Hata varsa eklemez
-
-            bool ok = repo.Ekle(m); // Kaydı ekler
-            mesaj = ok ? "Müşteri eklendi." : "Müşteri eklenemedi."; // Sonuç mesajı
-            return ok; // İşlem sonucu
-        }
-
-        // Seçili kaydı günceller.
-        public bool Guncelle(Musteri m, out string mesaj)
-        {
-            mesaj = validator.KontrolEt(m); // Güncellemeden önce kontrol eder
-            if (mesaj != "") return false; // Hata varsa güncellemez
-
-            bool ok = repo.Guncelle(m); // Kaydı günceller
-            mesaj = ok ? "Müşteri güncellendi." : "Müşteri güncellenemedi."; // Sonuç mesajı
-            return ok; // İşlem sonucu
-        }
-
-        // Seçili kaydı siler.
-        public bool Sil(int id, out string mesaj)
-        {
-            if (id <= 0) // Geçersiz ID kontrolü
-            {
-                mesaj = "Geçerli bir müşteri seçilmedi."; // Hata mesajı
-                return false; // Silmez
-            }
-
-            bool ok = repo.Sil(id); // Kaydı siler
-            mesaj = ok ? "Müşteri silindi." : "Müşteri silinemedi."; // Sonuç mesajı
-            return ok; // İşlem sonucu
-        }
-    }
-
-    // hizmet servis sınıfını tanımlar.
-    public class HizmetService
-    {
-        private HizmetRepository repo = new HizmetRepository(); // Hizmet repo nesnesi
-        private HizmetValidator validator = new HizmetValidator(); // Hizmet kontrol nesnesi
-
-        // Kayıtları listeler.
-        public List<Hizmet> Listele()
-        {
-            return repo.TumunuGetir(); // Tüm hizmetleri getirir
-        }
-
-        // Yeni kaydı ekler.
-        public bool Ekle(Hizmet h, out string mesaj)
-        {
-            mesaj = validator.KontrolEt(h); // Hizmet verisini kontrol eder
-            if (mesaj != "") return false; // Hata varsa durur
-
-            bool ok = repo.Ekle(h); // Hizmeti ekler
-            mesaj = ok ? "Hizmet eklendi." : "Hizmet eklenemedi."; // Sonuç mesajı
-            return ok; // İşlem sonucu
-        }
-
-        // Seçili kaydı günceller.
-        public bool Guncelle(Hizmet h, out string mesaj)
-        {
-            mesaj = validator.KontrolEt(h); // Güncelleme öncesi kontrol
-            if (mesaj != "") return false; // Hata varsa durur
-
-            bool ok = repo.Guncelle(h); // Hizmeti günceller
-            mesaj = ok ? "Hizmet güncellendi." : "Hizmet güncellenemedi."; // Sonuç mesajı
-            return ok; // İşlem sonucu
-        }
-
-        // Seçili kaydı siler.
-        public bool Sil(int id, out string mesaj)
-        {
-            if (id <= 0) // ID kontrolü
-            {
-                mesaj = "Geçerli bir hizmet seçilmedi."; // Hata mesajı
-                return false; // Silmez
-            }
-
-            bool ok = repo.Sil(id); // Hizmeti siler
-            mesaj = ok ? "Hizmet silindi." : "Hizmet silinemedi."; // Sonuç mesajı
-            return ok; // İşlem sonucu
-        }
-    }
-
-    // randevu servis sınıfını tanımlar.
     public class RandevuService
     {
         // veri erişimi alanını tanımlar.

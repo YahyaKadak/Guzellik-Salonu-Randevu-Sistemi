@@ -92,10 +92,40 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Service.cs" />
-    <Compile Include="Validator.cs" />
-    <Compile Include="Repository.cs" />
-    <Compile Include="model.cs" />
+    <Compile Include="Data\DbBaglanti.cs" />
+    <Compile Include="Models\Musteri.cs" />
+    <Compile Include="Models\Hizmet.cs" />
+    <Compile Include="Models\Randevu.cs" />
+    <Compile Include="Validators\MusteriValidator.cs" />
+    <Compile Include="Validators\HizmetValidator.cs" />
+    <Compile Include="Validators\RandevuValidator.cs" />
+    <Compile Include="Services\OrnekVeriService.cs" />
+    <Compile Include="Services\MusteriService.cs" />
+    <Compile Include="Services\HizmetService.cs" />
+    <Compile Include="Services\RandevuService.cs" />
+    <Compile Include="Repositories\OrnekVeriRepository.cs" />
+    <Compile Include="Repositories\MusteriRepository.cs" />
+    <Compile Include="Repositories\HizmetRepository.cs" />
+    <Compile Include="Repositories\RandevuRepository.cs" />
+    <Compile Include="Forms\MusteriPaneli.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\MusteriPaneli.Designer.cs">
+      <DependentUpon>MusteriPaneli.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\HizmetPaneli.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\HizmetPaneli.Designer.cs">
+      <DependentUpon>HizmetPaneli.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\RandevuPaneli.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\RandevuPaneli.Designer.cs">
+      <DependentUpon>RandevuPaneli.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\EkranDuzeni.cs" />
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -106,6 +136,15 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Form1.resx">
       <DependentUpon>Form1.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\HizmetPaneli.resx">
+      <DependentUpon>HizmetPaneli.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\MusteriPaneli.resx">
+      <DependentUpon>MusteriPaneli.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\RandevuPaneli.resx">
+      <DependentUpon>RandevuPaneli.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
